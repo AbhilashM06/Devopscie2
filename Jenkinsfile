@@ -40,9 +40,14 @@ pipeline {
             steps {
                 echo 'Performing SonarQube Analysis'
 
-                withSonarQubeEnv('SonarQube-Local') {
+                withSonarQubeEnv(
+                    credentialsId: 'sonarqube-token',
+                    installationName: 'SonarQube-Local'
+                ) {
                     bat '''
-                    mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar -Dsonar.projectKey=Devopscie2 -Dsonar.projectName=Devopscie2
+                    mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar ^
+                    -Dsonar.projectKey=Devopscie2 ^
+                    -Dsonar.projectName=Devopscie2
                     '''
                 }
             }
