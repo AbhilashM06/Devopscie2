@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -17,23 +18,19 @@ pipeline {
 
         stage('Maven Validation') {
             steps {
-                dir('practice_test-main') {
-                    echo 'Validating Maven Project'
-                    bat 'mvn validate'
-                }
+                echo 'Validating Maven Project'
+                bat 'mvn validate'
             }
         }
 
         stage('Build and Test') {
             steps {
-                dir('practice_test-main') {
-                    echo 'Compiling and Running JUnit Tests'
-                    bat 'mvn clean package'
-                }
+                echo 'Compiling and Running JUnit Tests'
+                bat 'mvn clean package'
             }
             post {
                 always {
-                    junit testResults: 'Devopscie02/target/surefire-reports/*.xml',
+                    junit testResults: 'target/surefire-reports/*.xml',
                           allowEmptyResults: true
                 }
             }
@@ -41,19 +38,19 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                dir('Devopscie02') {
-                    echo 'Performing SonarQube Analysis'
+                echo 'Performing SonarQube Analysis'
 
-                    withSonarQubeEnv('SonarQube-Local') {
-                        bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar -Dsonar.projectKey=Devopscie2 -Dsonar.projectName=Devopscie2'
-                    }
+                withSonarQubeEnv('SonarQube-Local') {
+                    bat '''
+                    mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar -Dsonar.projectKey=Devopscie2 -Dsonar.projectName=Devopscie2
+                    '''
                 }
             }
         }
 
         stage('Archive JAR') {
             steps {
-                archiveArtifacts artifacts: 'Devopscie02/target/*.jar',
+                archiveArtifacts artifacts: 'target/*.jar',
                                  allowEmptyArchive: true
             }
         }
